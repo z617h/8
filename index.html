@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>栖心 — 疗愈社区</title>
+<style>
+:root{
+  --cream:#FFF8F3;--mist:#D8E4ED;--sage:#B5C9B8;--beige:#F5EDE4;--rose:#D4A89C;
+  --bg:#FFFBF7;--card:#FFFFFF;--tx:#3D3535;--tx2:#8B7E7C;--tx3:#BFB5B2;
+  --shadow:0 2px 20px rgba(0,0,0,.04);--shadow2:0 8px 40px rgba(0,0,0,.06);
+  --rad:20px;--rad2:14px;--rad3:10px;
+  --nav-h:72px;--tab-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--tx);line-height:1.6;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea{font:inherit;border:none;outline:none;background:none;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+textarea{resize:none}
+
+/* Floating particles */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.particle{
+  position:absolute;border-radius:50%;opacity:.3;
+  animation:floatP 15s ease-in-out infinite;
+}
+.particle:nth-child(1){width:120px;height:120px;left:5%;top:10%;background:radial-gradient(circle,rgba(213,228,237,.4),transparent);animation-delay:0s}
+.particle:nth-child(2){width:80px;height:80px;right:10%;top:30%;background:radial-gradient(circle,rgba(181,201,184,.35),transparent);animation-delay:3s}
+.particle:nth-child(3){width:150px;height:150px;left:20%;bottom:20%;background:radial-gradient(circle,rgba(212,168,156,.25),transparent);animation-delay:6s}
+.particle:nth-child(4){width:90px;height:90px;right:15%;bottom:15%;background:radial-gradient(circle,rgba(213,228,237,.3),transparent);animation-delay:9s}
+.particle:nth-child(5){width:60px;height:60px;left:45%;top:45%;background:radial-gradient(circle,rgba(181,201,184,.3),transparent);animation-delay:12s}
+@keyframes floatP{0%,100%{transform:translateY(0)translateX(0)scale(1)}25%{transform:translateY(-40px)translateX(20px)scale(1.1)}50%{transform:translateY(-15px)translateX(-15px)scale(.9)}75%{transform:translateY(-35px)translateX(10px)scale(1.05)}}
+
+/* App shell */
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.page{display:none;padding:0 0 100px}
+.page.active{display:block;animation:pageIn .35s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:rgba(255,251,247,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.topbar .logo{font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,var(--rose),#C4958A);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .date{font-size:.8rem;color:var(--tx3)}
+.topbar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#E8D5D0,#D4A89C);display:flex;align-items:center;justify-content:center;font-size:.85rem}
+
+/* Bottom tab bar */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  display:flex;justify-content:space-around;align-items:center;
+  height:var(--tab-h);background:rgba(255,251,247,.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid rgba(0,0,0,.04);max-width:480px;margin:0 auto;
+}
+.tab-btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;color:var(--tx3);transition:all .2s;padding:6px 10px;border-radius:var(--rad3)}
+.tab-btn.active{color:var(--rose)}
+.tab-btn .tab-icon{font-size:1.3rem}
+.tab-btn .tab-dot{width:4px;height:4px;border-radius:50%;background:var(--rose);opacity:0;transition:opacity .2s}
+.tab-btn.active .tab-dot{opacity:1}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--rad2);padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:.95rem;font-weight:700}
+.card-sub{font-size:.78rem;color:var(--tx3)}
+.card-badge{padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:600}
+.badge-sage{background:rgba(181,201,184,.2);color:#7A9E82}
+.badge-mist{background:rgba(213,228,237,.3);color:#6B8DA8}
+.badge-rose{background:rgba(212,168,156,.18);color:#C47D6A}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:99px;font-size:.85rem;font-weight:600;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--rose),#C4958A);color:#fff;box-shadow:0 4px 16px rgba(212,168,156,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(212,168,156,.35)}
+.btn-ghost{border:1.5px solid rgba(212,168,156,.3);color:var(--rose)}
+.btn-ghost:hover{background:rgba(212,168,156,.06)}
+.btn-sm{padding:7px 16px;font-size:.78rem}
+.btn-full{width:100%;justify-content:center;padding:14px;font-size:.9rem}
+
+/* ===== HOME PAGE ===== */
+.hero-section{
+  padding:8px 20px 20px;text-align:center;
+  background:linear-gradient(180deg,rgba(213,228,237,.2) 0%,transparent 100%);
+  border-radius:0 0 32px 32px;margin-bottom:16px;
+}
+.hero-greeting{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.hero-slogan{font-size:.85rem;color:var(--tx3);margin-bottom:14px}
+.hero-mood{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:var(--card);border-radius:99px;box-shadow:var(--shadow);font-size:.82rem;color:var(--tx2)}
+.hero-mood .dot{width:8px;height:8px;border-radius:50%;background:var(--rose);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Check-in card */
+.checkin-card{
+  background:linear-gradient(135deg,rgba(213,228,237,.3),rgba(181,201,184,.25));
+  border-radius:var(--rad);padding:20px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.checkin-info .streak{font-size:1.8rem;font-weight:800;color:var(--rose);line-height:1}
+.checkin-info .label{font-size:.78rem;color:var(--tx2);margin-top:2px}
+.checkin-days{display:flex;gap:6px}
+.checkin-day{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:var(--tx3)}
+.checkin-day.done{background:var(--sage);color:#fff}
+.checkin-day.today{background:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(212,168,156,.3)}
+
+/* Story cards */
+.story-row{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.story-row::-webkit-scrollbar{display:none}
+.story-card{min-width:140px;background:var(--card);border-radius:var(--rad2);padding:14px;box-shadow:var(--shadow);scroll-snap-align:start;flex-shrink:0}
+.story-card .avatar-line{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.story-card .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.story-card .av.a1{background:linear-gradient(135deg,#E8D5D0,#D4A89C)}
+.story-card .av.a2{background:linear-gradient(135deg,#C5D5E0,#8BADC7)}
+.story-card .av.a3{background:linear-gradient(135deg,#C5D5C7,#8CAD8E)}
+.story-card .name{font-size:.78rem;font-weight:600}
+.story-card .txt{font-size:.75rem;color:var(--tx2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.story-card .mood-tag{display:inline-block;margin-top:6px;font-size:.7rem;padding:2px 8px;border-radius:99px}
+
+/* Drift bottle */
+.bottle-section{text-align:center;padding:16px 0}
+.bottle{display:inline-block;font-size:3rem;animation:bob 3s ease-in-out infinite;cursor:pointer}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bottle-hint{font-size:.75rem;color:var(--tx3);margin-top:4px}
+
+/* ===== MOOD PAGE ===== */
+.mood-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.mood-option{
+  background:var(--card);border-radius:var(--rad2);padding:14px 10px;
+  text-align:center;box-shadow:var(--shadow);transition:all .2s;
+  border:2px solid transparent;
+}
+.mood-option:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.mood-option.selected{border-color:var(--rose);background:rgba(212,168,156,.06)}
+.mood-option .icon{font-size:2rem;margin-bottom:4px}
+.mood-option .label{font-size:.78rem;font-weight:600}
+.mood-input{width:100%;min-height:100px;padding:14px;background:var(--bg);border-radius:var(--rad2);font-size:.88rem;line-height:1.7;margin-bottom:12px}
+.mood-timeline{display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 4px}
+.timeline-bar{flex:1;border-radius:4px 4px 0 0;background:var(--sage);opacity:.6;transition:all .3s;min-height:6px}
+.timeline-bar.today{background:var(--rose);opacity:1;box-shadow:0 2px 8px rgba(212,168,156,.3)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border-radius:var(--rad2);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat-card .num{font-size:1.5rem;font-weight:800;color:var(--rose)}
+.stat-card .lbl{font-size:.7rem;color:var(--tx3);margin-top:2px}
+
+/* ===== TREEHOLE ===== */
+.post-form{background:var(--card);border-radius:var(--rad2);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.post-form textarea{width:100%;min-height:80px;padding:12px;background:var(--bg);border-radius:var(--rad2);font-size:.85rem;line-height:1.6;margin-bottom:8px}
+.post-form .form-footer{display:flex;justify-content:space-between;align-items:center}
+.anon-tag{font-size:.73rem;color:var(--tx3);display:flex;align-items:center;gap:4px}
+.post-card{background:var(--card);border-radius:var(--rad2);padding:16px;box-shadow:var(--shadow);margin-bottom:10px}
+.post-card .post-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.post-card .post-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.post-card .post-name{font-size:.8rem;font-weight:600;color:var(--tx2)}
+.post-card .post-time{font-size:.7rem;color:var(--tx3)}
+.post-card .post-text{font-size:.85rem;line-height:1.6;margin-bottom:10px}
+.post-actions{display:flex;gap:16px}
+.post-action{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--tx3);transition:all .2s}
+.post-action.liked{color:var(--rose)}
+.post-action:hover{color:var(--rose)}
+.comment-section{margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.04)}
+.comment-item{font-size:.78rem;color:var(--tx2);padding:4px 0;display:flex;gap:6px;align-items:flex-start}
+.comment-item .c-av{font-size:.8rem;flex-shrink:0}
+
+/* ===== MEDITATION ===== */
+.scene-selector{display:flex;gap:8px;overflow-x:auto;padding:4px 0;margin-bottom:16px}
+.scene-selector::-webkit-scrollbar{display:none}
+.scene-card{
+  min-width:90px;padding:12px 10px;text-align:center;
+  border-radius:var(--rad2);background:var(--card);box-shadow:var(--shadow);
+  transition:all .2s;border:2px solid transparent;flex-shrink:0;cursor:pointer
+}
+.scene-card.active{border-color:var(--sage);background:rgba(181,201,184,.1)}
+.scene-card .sc-icon{font-size:1.6rem;margin-bottom:4px}
+.scene-card .sc-name{font-size:.73rem;font-weight:600}
+.med-visual{
+  width:200px;height:200px;border-radius:50%;margin:0 auto 20px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .8s ease;position:relative;overflow:hidden
+}
+.med-visual .med-center{font-size:2rem;z-index:1;transition:all .5s}
+.med-visual.rain{background:linear-gradient(135deg,#D8E4ED,#8BADC7);box-shadow:0 0 60px rgba(139,173,199,.3)}
+.med-visual.forest{background:linear-gradient(135deg,#B5C9B8,#7A9E82);box-shadow:0 0 60px rgba(122,158,130,.3)}
+.med-visual.ocean{background:linear-gradient(135deg,#B8D4E8,#6B9DC8);box-shadow:0 0 60px rgba(107,157,200,.3)}
+.med-visual.whitenoise{background:linear-gradient(135deg,#EDE0D4,#D4C5B8);box-shadow:0 0 60px rgba(212,197,184,.3)}
+.timer-ring{font-size:3rem;font-weight:200;color:var(--tx)}
+.timer-controls{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.timer-ctrl{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:var(--shadow);transition:all .2s}
+.timer-ctrl:hover{transform:scale(1.05)}
+.timer-ctrl.play{width:56px;height:56px;background:linear-gradient(135deg,var(--rose),#C4958A);color:#fff;box-shadow:0 4px 20px rgba(212,168,156,.3)}
+.duration-row{display:flex;gap:8px;justify-content:center}
+.dur-btn{padding:8px 18px;border-radius:99px;font-size:.78rem;background:var(--card);box-shadow:var(--shadow);transition:all .2s}
+.dur-btn.active{background:var(--mist);color:#5B7D98;font-weight:600}
+.med-guide{text-align:center;font-size:.82rem;color:var(--tx2);margin-top:12px;line-height:1.6;min-height:40px}
+
+/* ===== COMPANION ===== */
+.chat-container{background:var(--card);border-radius:var(--rad2);overflow:hidden;box-shadow:var(--shadow)}
+.chat-msgs{height:360px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:.84rem;line-height:1.55;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-msg.ai{align-self:flex-start;background:rgba(213,228,237,.3);border-bottom-left-radius:4px}
+.chat-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--rose),#C4958A);color:#fff;border-bottom-right-radius:4px}
+.chat-typing{align-self:flex-start;padding:12px 16px;background:rgba(213,228,237,.3);border-radius:16px;display:flex;gap:4px}
+.chat-typing span{width:7px;height:7px;border-radius:50%;background:var(--tx3);animation:typingB 1.4s infinite}
+.chat-typing span:nth-child(2){animation-delay:.2s}
+.chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes typingB{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-5px)}}
+.chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(0,0,0,.04)}
+.chat-input-row input{flex:1;padding:10px 16px;background:var(--bg);border-radius:99px;font-size:.84rem}
+.chat-send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--rose),#C4958A);color:#fff;display:flex;align-items:center;justify-content:center}
+.quick-replies{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px}
+.quick-reply{padding:6px 14px;border-radius:99px;font-size:.75rem;background:var(--bg);color:var(--tx2);transition:all .2s}
+.quick-reply:hover{background:rgba(212,168,156,.1);color:var(--rose)}
+
+/* ===== GARDEN ===== */
+.garden-header{text-align:center;padding:20px 0}
+.garden-title{font-size:1.3rem;font-weight:700;margin-bottom:4px}
+.garden-sub{font-size:.82rem;color:var(--tx2)}
+.garden-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.garden-plot{aspect-ratio:1;border-radius:var(--rad2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(181,201,184,.1);transition:all .3s}
+.garden-plot.grown{background:rgba(181,201,184,.2);font-size:2.2rem}
+.garden-plot.planted{background:rgba(213,228,237,.2)}
+.garden-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.garden-stat{background:var(--card);border-radius:var(--rad2);padding:16px;text-align:center;box-shadow:var(--shadow)}
+.garden-stat .val{font-size:1.8rem;font-weight:800}
+.garden-stat .lbl{font-size:.75rem;color:var(--tx3);margin-top:2px}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--card);border-radius:var(--rad);padding:28px;max-width:360px;width:100%;text-align:center;box-shadow:var(--shadow2);animation:popIn .3s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-box .m-icon{font-size:3rem;margin-bottom:12px}
+.modal-box h3{font-size:1.1rem;margin-bottom:6px}
+.modal-box p{font-size:.82rem;color:var(--tx2);margin-bottom:18px;line-height:1.6}
+
+/* Toast */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:200;background:var(--card);padding:10px 24px;border-radius:99px;box-shadow:var(--shadow2);font-size:.82rem;animation:toastIn .3s ease;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%)translateY(-10px)}to{opacity:1;transform:translateX(-50%)translateY(0)}}
+
+@media(max-width:380px){
+  .hero-greeting{font-size:1.3rem}
+  .checkin-day{width:28px;height:28px;font-size:.7rem}
+  .scene-card{min-width:75px;padding:10px 8px}
+}
+
+.page:not(.active){display:none!important}
+</style>
+</head>
+<body>
+<div class="particles">
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+</div>
+
+<div class="app">
+<div class="topbar">
+  <span class="logo">栖心</span>
+  <span class="date" id="topDate"></span>
+  <div class="avatar" id="topAvatar">🌸</div>
+</div>
+
+<div class="page active" id="page-home">
+  <div class="hero-section">
+    <div class="hero-greeting" id="heroGreeting">下午好</div>
+    <div class="hero-slogan">在这里，每一份情绪都值得被温柔安放</div>
+    <div class="hero-mood" id="heroMoodTag"><span class="dot"></span> 今日社区情绪：平和</div>
+  </div>
+
+  <div class="checkin-card">
+    <div class="checkin-info">
+      <div class="streak" id="streakCount">0</div>
+      <div class="label">连续签到 · 天</div>
+    </div>
+    <div class="checkin-days" id="checkinDots"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">匿名故事</span><span class="card-badge badge-mist">社区精选</span></div>
+    <div class="story-row" id="storyRow"></div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <div class="card-title" style="margin-bottom:8px">情绪漂流瓶</div>
+    <div class="bottle-section">
+      <div class="bottle" onclick="openBottle()">🫙</div>
+      <div class="bottle-hint">点击捞一个瓶子</div>
+    </div>
+    <div id="bottleContent" style="display:none;padding:12px;background:var(--bg);border-radius:var(--rad2);margin-top:8px;font-size:.82rem;color:var(--tx2);line-height:1.6"></div>
+    <button class="btn btn-sm btn-ghost" onclick="showBottleModal()" style="margin-top:8px">扔一个漂流瓶</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">为你推荐</span><span class="card-badge badge-rose">智能匹配</span></div>
+    <div id="recContent" style="font-size:.82rem;color:var(--tx2);line-height:1.7">根据你的心情，推荐一次正念冥想练习</div>
+    <button class="btn btn-sm btn-primary" onclick="goToPage('meditation')" style="margin-top:10px">去冥想 →</button>
+  </div>
+</div>
+
+<div class="page" id="page-mood">
+  <div style="padding:0 4px">
+    <div class="card-title" style="margin-bottom:12px">今天感觉如何？</div>
+    <div class="mood-selector" id="moodSelector"></div>
+    <textarea class="mood-input" id="moodNote" placeholder="写写此刻的感受..."></textarea>
+    <button class="btn btn-primary btn-full" onclick="saveMood()">记录心情</button>
+  </div>
+  <div style="margin-top:20px">
+    <div class="card-title" style="margin-bottom:10px">我的情绪趋势</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">总记录</div></div>
+      <div class="stat-card"><div class="num" id="statStreak">0</div><div class="lbl">连续天数</div></div>
+      <div class="stat-card"><div class="num" id="statTop">--</div><div class="lbl">最多情绪</div></div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <div class="mood-timeline" id="moodTimeline"></div>
+      <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:.65rem;color:var(--tx3);margin-top:4px" id="timelineLabels"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-treehole">
+  <div class="post-form">
+    <textarea id="postInput" placeholder="在这里，没有人知道你是谁..." maxlength="500"></textarea>
+    <div class="form-footer">
+      <span class="anon-tag">完全匿名发布</span>
+      <button class="btn btn-primary btn-sm" onclick="createPost()">发布</button>
+    </div>
+  </div>
+  <div id="postFeed"></div>
+</div>
+
+<div class="page" id="page-meditation">
+  <div class="scene-selector" id="sceneSelector"></div>
+  <div class="med-visual rain" id="medVisual"><div class="med-center" id="medCenter">🌧️</div></div>
+  <div class="timer-ring" id="timerDisplay">05:00</div>
+  <div class="timer-controls">
+    <div class="timer-ctrl" onclick="resetMed()">⟲</div>
+    <div class="timer-ctrl play" onclick="toggleMed()" id="medPlayBtn">▶</div>
+  </div>
+  <div class="duration-row" id="durationRow"></div>
+  <div class="med-guide" id="medGuide">选择场景，点击播放开始</div>
+</div>
+
+<div class="page" id="page-companion">
+  <div class="chat-container">
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="chat-msg ai">嗨～欢迎来到栖心。我是你的陪伴伙伴，今天有什么想聊的吗？</div>
+    </div>
+    <div class="quick-replies" id="quickReplies"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="说点什么..." maxlength="300" onkeydown="if(event.key==='Enter')sendMsg(this.value)">
+      <button class="chat-send" onclick="sendMsg(chatInput.value)">→</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-garden">
+  <div class="garden-header">
+    <div class="garden-title">心灵疗愈森林</div>
+    <div class="garden-sub">每一次记录，都会种下一颗种子</div>
+  </div>
+  <div class="garden-grid" id="gardenGrid"></div>
+  <div class="garden-stats">
+    <div class="garden-stat"><div class="val" id="gardenTrees">0</div><div class="lbl">已种树木</div></div>
+    <div class="garden-stat"><div class="val" id="gardenDays">0</div><div class="lbl">守护天数</div></div>
+  </div>
+  <div class="card" style="text-align:center;margin-top:14px">
+    <div style="font-size:.9rem;font-weight:600;margin-bottom:4px">连续签到奖励</div>
+    <div style="font-size:.78rem;color:var(--tx2);margin-bottom:10px">7天解锁森林 · 30天解锁花园</div>
+    <button class="btn btn-primary btn-sm" onclick="doCheckin()" id="checkinBtn">🌸 今日签到</button>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button class="tab-btn active" data-page="home" onclick="goToPage('home')"><span class="tab-icon">🏠</span>首页</button>
+  <button class="tab-btn" data-page="mood" onclick="goToPage('mood')"><span class="tab-icon">📝</span>心情</button>
+  <button class="tab-btn" data-page="treehole" onclick="goToPage('treehole')"><span class="tab-icon">🌳</span>树洞</button>
+  <button class="tab-btn" data-page="meditation" onclick="goToPage('meditation')"><span class="tab-icon">🧘</span>冥想</button>
+  <button class="tab-btn" data-page="companion" onclick="goToPage('companion')"><span class="tab-icon">💬</span>陪伴</button>
+  <button class="tab-btn" data-page="garden" onclick="goToPage('garden')"><span class="tab-icon">🌻</span>花园</button>
+</div>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+
+<div class="modal-overlay" id="bottleModal">
+  <div class="modal-box">
+    <div class="m-icon">🫙</div>
+    <h3>扔一个漂流瓶</h3>
+    <p>写下你想说的话，它会漂到另一个栖心伙伴那里</p>
+    <textarea id="bottleText" style="width:100%;min-height:80px;padding:12px;background:var(--bg);border-radius:var(--rad2);font-size:.84rem;margin-bottom:14px" placeholder="写下你的心情..." maxlength="200"></textarea>
+    <button class="btn btn-primary btn-full" onclick="confirmThrowBottle()">放逐漂流瓶</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="closeBottleModal()">取消</button>
+  </div>
+</div>
+
+<script>
+
+document.title = "v4";
+
+/* ========== HELPERS ========== */
+function $(id){return document.getElementById(id)}
+function LS(k,d){try{return JSON.parse(localStorage.getItem('qx_'+k)||d)}catch(e){return JSON.parse(d)}}
+function SS(k,v){localStorage.setItem('qx_'+k,JSON.stringify(v))}
+function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2000)}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+document.title="A";
+
+/* ========== NAVIGATION ========== */
+function goToPage(name){
+document.title="B";
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  $('page-'+name).classList.add('active');
+  document.querySelector('.tab-btn[data-page="'+name+'"]').classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='mood')renderMoodPage();
+  if(name==='treehole')renderPosts();
+  if(name==='garden')renderGarden();
+  if(name==='home')renderHome();
+}
+
+/* ========== HOME ========== */
+var stories=[{name:'温柔的云',av:'☁️',txt:'加班到很晚，在地铁站看到一只流浪猫朝我喵了一声。那一刻突然觉得，自己也不是一个人。',tag:'温暖',cls:'badge-sage'},{name:'夜航船',av:'🌊',txt:'刚和妈妈打完电话，她问我吃饭了没。三十岁了，在她眼里还是孩子。挂了电话哭了五分钟。',tag:'感恩',cls:'badge-mist'},{name:'山间清风',av:'🌲',txt:'辞职三个月了，每天都在焦虑和躺平之间摇摆。但今天画完了第一幅画。不算好，但它是我的。',tag:'成长',cls:'badge-rose'},{name:'橘子汽水',av:'🍊',txt:'今天在天台看到夕阳特别美，拍了照片却不知道发给谁。发在这里吧，有缘人能看到。',tag:'瞬间',cls:'badge-mist'},{name:'安静的河',av:'💧',txt:'分手一个月了。今天第一次没有在醒来时想TA。我知道会好的，只是需要时间。',tag:'疗愈',cls:'badge-rose'}];
+function renderHome(){
+  var h=new Date().getHours();
+  var g=h<6?'夜深了':h<9?'早上好':h<12?'上午好':h<14?'中午好':h<18?'下午好':'晚上好';
+  var e=h<6?'🌙':h<9?'☀️':h<12?'🌤️':h<14?'☀️':h<18?'🌅':'🌙';
+  $('heroGreeting').textContent=g+' '+e;
+  $('storyRow').innerHTML=stories.map(function(s,i){
+    return'<div class="story-card"><div class="avatar-line"><div class="av a'+(i%3+1)+'">'+s.av+'</div><span class="name">'+s.name+'</span></div><div class="txt">'+s.txt+'</div><span class="mood-tag '+s.cls+'">'+s.tag+'</span></div>';
+  }).join('');
+  renderCheckin();updateRec();
+}
+function renderCheckin(){
+  var data=LS('checkin','{"streak":0,"last":"","week":[]}');
+  var t=new Date().toDateString();
+  var dn=['日','一','二','三','四','五','六'];
+  var html='';
+  for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*86400000);var ds=d.toDateString();html+='<div class="checkin-day'+(ds===t?' today':'')+(data.week.indexOf(ds)>=0?' done':'')+'">'+dn[d.getDay()]+'</div>'}
+  $('checkinDots').innerHTML=html;
+  $('streakCount').textContent=data.streak||0;
+  $('checkinBtn').textContent=data.last===t?'已签到':'今日签到';
+}
+function doCheckin(){
+  var data=LS('checkin','{"streak":0,"last":"","week":[]}');
+  var t=new Date().toDateString();
+  if(data.last===t){toast('今日已签到');return}
+  data.streak=data.last===new Date(Date.now()-86400000).toDateString()?(data.streak||0)+1:1;
+  data.last=t;if(data.week.indexOf(t)<0)data.week.push(t);
+  if(data.week.length>7)data.week=data.week.slice(-7);
+  SS('checkin',data);renderCheckin();renderGarden();toast('签到成功 +'+data.streak+'天');
+}
+var bottles=LS('bottles','["今天我很勇敢地拒绝了加班","路边看到一朵小花很美","每个人都有自己的时区","感谢对我微笑的陌生人","允许自己做不完美的自己"]');
+function openBottle(){
+  var b=bottles[Math.floor(Math.random()*bottles.length)];
+  $('bottleContent').textContent='"'+b+'"';$('bottleContent').style.display='block';toast('捞到了一个漂流瓶');
+}
+function showBottleModal(){$('bottleModal').classList.add('open')}
+function closeBottleModal(){$('bottleModal').classList.remove('open');$('bottleText').value=''}
+function confirmThrowBottle(){
+  var t=$('bottleText').value.trim();if(!t)return;
+  bottles.push(t);SS('bottles',bottles);closeBottleModal();toast('漂流瓶已放逐');
+}
+function updateRec(){
+document.title="C";
+  var moods=LS('moods','[]');
+  var last=moods.length?moods[moods.length-1].mood:'calm';
+  var r={anxious:'试试478呼吸法——吸气4秒、屏息7秒、呼气8秒。去冥想页面体验正念练习。',sad:'难过是被允许的。树洞里有温暖的故事，去看看吧。',calm:'内心平静是珍贵的礼物，尝试一次身体扫描冥想吧。',happy:'开心的能量很高！去树洞给陌生人留一句温暖的话。'}[last]||'今天可以尝试一次正念冥想，感受当下的力量。';
+  $('recContent').textContent=r;
+}
+
+/* ========== MOOD ========== */
+var moods=['happy','calm','grateful','anxious','sad','angry','tired','hopeful','lonely'];
+var mEmoji={happy:'😊',calm:'😌',grateful:'🥰',anxious:'😰',sad:'😢',angry:'😤',tired:'😴',hopeful:'🌟',lonely:'🌙'};
+var mLabel={happy:'开心',calm:'平静',grateful:'感恩',anxious:'焦虑',sad:'难过',angry:'烦躁',tired:'疲惫',hopeful:'期待',lonely:'孤独'};
+var mColor={happy:'#F5C6A0',calm:'#B5C9B8',grateful:'#D4A89C',anxious:'#D8E4ED',sad:'#B8C5D8',angry:'#E8C5C0',tired:'#D5CFC8',hopeful:'#F5DEB3',lonely:'#C5C5D8'};
+var selMood=null;
+(function(){
+  var h='';
+  for(var i=0;i<moods.length;i++)h+='<div class="mood-option" data-mood="'+moods[i]+'" onclick="selectMood(\\x27'+moods[i]+'\\x27)"><div class="icon">'+mEmoji[moods[i]]+'</div><div class="label">'+mLabel[moods[i]]+'</div></div>';
+  $('moodSelector').innerHTML=h;
+})();
+function selectMood(m){selMood=m;document.querySelectorAll('.mood-option').forEach(function(o){o.classList.remove('selected')});document.querySelector('.mood-option[data-mood="'+m+'"]').classList.add('selected')}
+function saveMood(){
+  if(!selMood){toast('请选择一种情绪');return}
+  var note=$('moodNote').value.trim();
+  var data=LS('moods','[]');data.push({mood:selMood,note:note,time:Date.now()});
+  if(data.length>365)data=data.slice(-365);
+  SS('moods',data);$('moodNote').value='';selMood=null;
+  document.querySelectorAll('.mood-option').forEach(function(o){o.classList.remove('selected')});
+  renderMoodPage();doCheckin();toast('心情已记录');
+}
+function renderMoodPage(){
+  var data=LS('moods','[]');
+  $('statTotal').textContent=data.length;
+  var sk=0,pd='';
+  for(var i=data.length-1;i>=0;i--){var dd=new Date(data[i].time).toDateString();if(dd!==pd){sk++;pd=dd}else break}
+  $('statStreak').textContent=sk;
+  if(data.length){var ct={};for(var i=0;i<data.length;i++){var m=data[i].mood;ct[m]=(ct[m]||0)+1}var top='',mx=0;for(var k in ct){if(ct[k]>mx){mx=ct[k];top=k}}$('statTop').textContent=mEmoji[top]}
+  var l7=data.slice(-7);
+  var bars='',lbls='';
+  for(var i=0;i<l7.length;i++){var dt=new Date(l7[i].time);bars+='<div class="timeline-bar" style="height:'+Math.max(20,Math.min(100,25+i*8))+'px;background:'+mColor[l7[i].mood]+'"></div>';lbls+='<span>'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span>'}
+  $('moodTimeline').innerHTML=bars||'<div style="color:var(--tx3);font-size:.8rem;text-align:center;padding:20px">记录第一条心情来查看趋势</div>';
+  $('timelineLabels').innerHTML=lbls;
+}
+
+/* ========== TREEHOLE ========== */
+var tav=['🌱','🌸','🍀','🌻','💫','🌙','⭐','🦋','🎵','💚','🧡','💜'];
+var tname=['小树苗','蒲公英','月光','夏夜晚风','橘子汽水','云朵','星星','海风','薄荷','暖阳','安静的河'];
+function createPost(){
+  var t=$('postInput').value.trim();if(!t)return;
+  var posts=LS('posts','[]');posts.push({text:t,time:Date.now(),likes:0,liked:[],comments:[],av:tav[Math.floor(Math.random()*tav.length)],name:tname[Math.floor(Math.random()*tname.length)]});
+  SS('posts',posts);$('postInput').value='';renderPosts();toast('匿名发布成功');
+}
+function renderPosts(){
+  var posts=LS('posts','[]');
+  if(!posts.length){$('postFeed').innerHTML='<div class="card" style="text-align:center;color:var(--tx3);padding:40px">树洞还空着，做第一个倾诉的人吧</div>';return}
+  $('postFeed').innerHTML=posts.reverse().map(function(p,i){
+    var idx=posts.length-1-i;
+    var d=new Date(p.time),ts=d.toLocaleDateString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    var ch=(p.comments||[]).map(function(c){return'<div class="comment-item"><span class="c-av">'+c.av+'</span><span>'+esc(c.text)+'</span></div>'}).join('');
+    return'<div class="post-card"><div class="post-header"><div class="post-av" style="background:linear-gradient(135deg,rgba(213,228,237,.5),rgba(181,201,184,.4))">'+p.av+'</div><div><div class="post-name">'+p.name+'</div><div class="post-time">'+ts+'</div></div></div><div class="post-text">'+esc(p.text)+'</div><div class="post-actions"><span class="post-action'+(p.liked.indexOf('me')>=0?' liked':'')+'" onclick="likePost('+idx+')">❤️ '+p.likes+'</span><span class="post-action" onclick="showComment('+idx+')">💬 '+(p.comments||[]).length+'</span></div><div class="comment-section" id="cmts'+idx+'">'+ch+'</div><div id="ciBox'+idx+'" style="display:none;margin-top:6px;gap:6px"><input type="text" id="cii'+idx+'" placeholder="写一句温暖的话..." style="flex:1;padding:6px 10px;background:var(--bg);border-radius:99px;font-size:.78rem"><button class="btn btn-sm btn-primary" onclick="addComment('+idx+')" style="padding:4px 12px;font-size:.73rem">发送</button></div></div>';
+  }).join('');
+}
+function likePost(i){
+  var posts=LS('posts','[]');posts=posts.reverse();
+  if(!posts[i].liked)posts[i].liked=[];
+  if(posts[i].liked.indexOf('me')>=0){posts[i].likes--;posts[i].liked=posts[i].liked.filter(function(x){return x!=='me'})}
+  else{posts[i].likes++;posts[i].liked.push('me')}
+  SS('posts',posts);renderPosts();
+}
+function showComment(i){
+  var el=$('ciBox'+i);el.style.display=el.style.display==='none'?'flex':'none';
+  if(el.style.display==='flex')setTimeout(function(){$('cii'+i).focus()},100);
+}
+function addComment(i){
+  var t=$('cii'+i).value.trim();if(!t)return;
+  var posts=LS('posts','[]');posts=posts.reverse();
+  if(!posts[i].comments)posts[i].comments=[];
+  posts[i].comments.push({text:t,av:tav[Math.floor(Math.random()*tav.length)]});
+  SS('posts',posts);renderPosts();
+}
+
+/* ========== MEDITATION ========== */
+var medScene='rain',medTimer=null,medRunning=false,medSeconds=300,medRemaining=300;
+var si={rain:'🌧️',forest:'🌲',ocean:'🌊',whitenoise:'☁️'};
+(function(){
+  var sc='';for(var k in si)sc+='<div class="scene-card'+(k==='rain'?' active':'')+'" data-scene="'+k+'" onclick="setScene(\\x27'+k+'\\x27)"><div class="sc-icon">'+si[k]+'</div><div class="sc-name">'+{rain:'雨声',forest:'森林',ocean:'海浪',whitenoise:'白噪音'}[k]+'</div></div>';
+  $('sceneSelector').innerHTML=sc;
+  var d='';[3,5,10].forEach(function(v){d+='<div class="dur-btn'+(v===5?' active':'')+'" data-dur="'+v+'" onclick="setDur(\\x27'+v+')">'+v+'分</div>'});
+  $('durationRow').innerHTML=d;
+})();
+function setScene(s){medScene=s;$('medVisual').className='med-visual '+s;$('medCenter').textContent=si[s];document.querySelectorAll('.scene-card').forEach(function(c){c.classList.remove('active')});document.querySelector('.scene-card[data-scene="'+s+'"]').classList.add('active')}
+function setDur(d){medSeconds=d*60;medRemaining=d*60;$('timerDisplay').textContent=(d<10?'0':'')+d+':00';document.querySelectorAll('.dur-btn').forEach(function(b){b.classList.remove('active')});document.querySelector('.dur-btn[data-dur="'+d+'"]').classList.add('active')}
+function toggleMed(){
+  if(medRunning){medRunning=false;clearInterval(medTimer);$('medPlayBtn').textContent='▶';$('medGuide').textContent='已暂停'}
+  else{medRunning=true;$('medPlayBtn').textContent='⏸';medTimer=setInterval(tickMed,1000)}
+}
+function tickMed(){
+  medRemaining--;var m=Math.floor(medRemaining/60),s=medRemaining%60;
+  $('timerDisplay').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  var g={rain:'雨声淅沥……让每一滴雨带走一丝烦恼',forest:'森林深处……呼吸间满是松木的清香',ocean:'海浪轻拍……一呼一吸如潮来潮去',whitenoise:'宁静环绕……让思绪慢慢沉淀'};
+  $('medGuide').textContent=g[medScene];
+  if(medRemaining<=0){medRunning=false;clearInterval(medTimer);$('medPlayBtn').textContent='▶';$('medGuide').textContent='冥想结束，感受此刻的宁静';$('timerDisplay').textContent='00:00';medRemaining=medSeconds}
+}
+function resetMed(){medRunning=false;clearInterval(medTimer);medRemaining=medSeconds;$('medPlayBtn').textContent='▶';setDur(Math.floor(medSeconds/60));$('medGuide').textContent='已重置，点击播放开始'}
+
+/* ========== COMPANION ========== */
+var aiR={an:['焦虑的时候，试试和我一起做三次深呼吸。吸气...呼气...感受肩膀微微下沉。','我能感受到你的不安。焦虑是身体在提醒我们需要休息。今天有什么具体的事让你担心吗？'],sa:['我听到了。难过是被完全允许的，不需要急着好起来。先允许自己难过，反而是疗愈的开始。','每个人心里都有一片雨季。你不是一个人在淋雨。'],ha:['为你开心！快乐的时刻值得被记住。把它写进心情日记里吧。','分享让快乐加倍～谢谢你愿意告诉我！'],lo:['孤独说明内心渴望连接。去树洞看看，那里有相似的心情。','我在这里陪着你。虽然只是AI，但我很认真地听了你说的每一个字。'],ge:['谢谢你愿意分享。有时候说出来就是疗愈的第一步。','每个人都有自己的节奏，慢慢来。今天的你已经很努力了。']};
+function sendMsg(t){if(!t||!t.trim())return;addChat(t.trim(),'user');$('chatInput').value='';showTyping();setTimeout(function(){hideTyping();addChat(getAI(t),'ai')},1200+Math.random()*1000)}
+function addChat(t,r){var d=document.createElement('div');d.className='chat-msg '+r;d.textContent=t;$('chatMsgs').appendChild(d);$('chatMsgs').scrollTop=$('chatMsgs').scrollHeight}
+function showTyping(){var d=document.createElement('div');d.className='chat-typing';d.innerHTML='<span></span><span></span><span></span>';d.id='tp';$('chatMsgs').appendChild(d);$('chatMsgs').scrollTop=$('chatMsgs').scrollHeight}
+function hideTyping(){var t=$('tp');if(t)t.remove()}
+function getAI(t){var s=t.toLowerCase();if(/焦虑|紧张|压力|不安|担心|崩溃/.test(s))return pick(aiR.an);if(/难过|伤心|低落|哭|抑郁/.test(s))return pick(aiR.sa);if(/开心|快乐|高兴|幸福|棒/.test(s))return pick(aiR.ha);if(/孤独|寂寞|一个人|孤单/.test(s))return pick(aiR.lo);return pick(aiR.ge)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+(function(){$('quickReplies').innerHTML=['最近有点焦虑','分享今天的开心事','想找人聊聊','如何缓解压力','有点睡不着'].map(function(r){return'<span class="quick-reply" onclick="sendMsg(this.textContent)">'+r+'</span>'}).join('')})();
+
+/* ========== GARDEN ========== */
+function renderGarden(){
+  var data=LS('checkin','{"streak":0}');var sk=data.streak||0;
+  $('gardenDays').textContent=sk;
+  var plots=$('gardenGrid').querySelectorAll('.garden-plot');
+  for(var i=0;i<plots.length;i++){
+    if(i<Math.min(sk,8)){plots[i].className='garden-plot grown';plots[i].textContent='🌳'}
+    else if(i<Math.min(sk,10)){plots[i].className='garden-plot planted';plots[i].textContent='🌿'}
+    else{plots[i].textContent=i<8?'🌱':'🪹'}
+  }
+  $('gardenTrees').textContent=Math.min(sk,8);
+}
+
+/* ========== INIT ========== */
+(function(){
+  var d=new Date();$('topDate').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  renderHome();renderMoodPage();renderPosts();renderGarden();renderCheckin();
+})();
+
+</script>
+</body>
+</html>
